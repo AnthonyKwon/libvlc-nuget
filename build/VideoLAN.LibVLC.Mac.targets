@@ -6,7 +6,12 @@
   <PropertyGroup>
     <VlcMacX64TargetDir Condition=" '$(VlcMacX64TargetDir)' == '' ">libvlc\osx-x64</VlcMacX64TargetDir>
     <VlcMacX64Enabled Condition="'$(VlcMacX64Enabled)' == '' AND ('$(Platform)' == 'x64' OR '$(Platform)' == 'AnyCPU')">true</VlcMacX64Enabled>
-  </PropertyGroup>
+    <CreateAppBundleDependsOn Condition="$(TargetFramework.StartsWith('xamarin.mac'))">$(CreateAppBundleDependsOn);CopyLibVLCToAppBundle</CreateAppBundleDependsOn>
+</PropertyGroup>
+  <ItemGroup>
+    <VlcMacX64IncludeFiles Condition="'@(VlcMacX64IncludeFiles)'==''" Include="lib\%2A%2A;plugins\%2A%2A;share\%2A%2A" />
+  </ItemGroup>
+  
   <Target Name="CopyLibVLCToOutput" BeforeTargets="BeforeBuild" Condition="$(TargetFramework.StartsWith('net'))">
     <ItemGroup Condition="'$(VlcMacX64Enabled)' == 'true'">
       <VlcMacX64IncludeFilesFullPath Include="$([MSBuild]::Unescape($(MSBuildThisFileDirectory)..\build\osx-x64\%(VlcMacX64IncludeFiles.Identity)))" />
@@ -19,16 +24,7 @@
     </ItemGroup>
   </Target>
 
-  <PropertyGroup>
-    <CreateAppBundleDependsOn>$(CreateAppBundleDependsOn);CopyLibVLCToAppBundle</CreateAppBundleDependsOn>
-  </PropertyGroup>
   <Target Name="CopyLibVLCToAppBundle">
-    <ItemGroup>
-      <VlcMacX64IncludeLibFiles Include="$(MSBuildThisFileDirectory)osx-x64/lib/*.dylib" />
-      <VlcMacX64IncludePluginsFiles Include="$(MSBuildThisFileDirectory)osx-x64/plugins/*.dylib" />
-      <VlcMacX64IncludeShareFiles Include="$(MSBuildThisFileDirectory)osx-x64/share/**/**" />
-    </ItemGroup>
-
     <Copy SourceFiles="@(VlcMacX64IncludeLibFiles)" 
       DestinationFiles="@(VlcMacX64IncludeLibFiles->'$(AppBundleDir)/Contents/MonoBundle/lib/%(RecursiveDir)%(Filename)%(Extension)')" />
 
