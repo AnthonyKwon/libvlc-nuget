@@ -21,23 +21,23 @@ echo "extracting vlc..."
 echo "copying x64 dlls, libs and headers files..."
 rm -rf build/osx-x64/lib/
 mkdir -p build/osx-x64/lib/vlc/
-cp -R ./output/x64/VLC\ media\ player/VLC.app/Contents/MacOS/{share/hrtfs,share/lua,plugins} build/osx-x64/lib/vlc/
-cp ./output/x64/VLC\ media\ player/VLC.app/Contents/MacOS/lib/{libvlc.*.dylib,libvlccore.*.dylib} build/osx-x64/lib/
-cp -R ./output/x64/VLC\ media\ player/VLC.app/Contents/MacOS/include build/osx-x64/lib/vlc/
+cp -a -R ./output/x64/VLC\ media\ player/VLC.app/Contents/MacOS/{share/hrtfs,share/lua,plugins} build/osx-x64/lib/vlc/
+cp -a ./output/x64/VLC\ media\ player/VLC.app/Contents/MacOS/lib/{libvlc.*.dylib,libvlccore.*.dylib} build/osx-x64/lib/
 cd build/osx-x64/lib
 ln -s libvlc.*.dylib libvlc.dylib
 ln -s libvlccore.*.dylib libvlccore.dylib
+rm vlc/plugins/plugins.dat
 cd ../../..
 
 echo "copying ARM64 dlls, libs and headers files..."
 rm -rf build/osx-arm64/lib/
 mkdir -p build/osx-arm64/lib/vlc/
-cp -R ./output/arm64/VLC\ media\ player/VLC.app/Contents/MacOS/{share/hrtfs,share/lua,plugins} build/osx-arm64/lib/vlc/
-cp ./output/arm64/VLC\ media\ player/VLC.app/Contents/MacOS/lib/{libvlc.*.dylib,libvlccore.*.dylib} build/osx-arm64/lib/
-cp -R ./output/arm64/VLC\ media\ player/VLC.app/Contents/MacOS/include build/osx-arm64/lib/vlc/
+cp -a -R ./output/arm64/VLC\ media\ player/VLC.app/Contents/MacOS/{share/hrtfs,share/lua,plugins} build/osx-arm64/lib/vlc/
+cp -a ./output/arm64/VLC\ media\ player/VLC.app/Contents/MacOS/lib/{libvlc.*.dylib,libvlccore.*.dylib} build/osx-arm64/lib/
 cd build/osx-arm64/lib
 ln -s libvlc.*.dylib libvlc.dylib
 ln -s libvlccore.*.dylib libvlccore.dylib
+rm vlc/plugins/plugins.dat
 cd ../../..
 
 nuget pack "VideoLAN.LibVLC.Mac.nuspec" -Version "$version"
