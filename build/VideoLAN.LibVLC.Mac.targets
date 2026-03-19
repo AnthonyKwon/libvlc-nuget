@@ -1,68 +1,15 @@
 <?xml version="1.0" encoding="utf-8"?>
 <Project DefaultTargets="Build" ToolsVersion="4.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
   <PropertyGroup>
-    <IsOSX Condition="$([MSBuild]::IsOSPlatform('osx'))">true</IsOSX>
-
-    <VlcMacX64TargetDir Condition=" '$(VlcMacX64TargetDir)' == '' ">libvlc\osx-x64\lib</VlcMacX64TargetDir>
-    <VlcMacArm64TargetDir Condition=" '$(VlcMacArm64TargetDir)' == '' ">libvlc\osx-arm64\lib</VlcMacArm64TargetDir>
     <VlcMacX64Enabled Condition="'$(VlcMacX64Enabled)' == '' AND ('$(Platform)' == 'x64' OR '$(Platform)' == 'AnyCPU')">true</VlcMacX64Enabled>
     <VlcMacArm64Enabled Condition="'$(VlcMacArm64Enabled)' == '' AND ('$(Platform)' == 'ARM64' OR '$(Platform)' == 'AnyCPU')">true</VlcMacArm64Enabled>
   </PropertyGroup>
 
-  <ItemGroup>
-    <VlcMacX64IncludeFiles Condition="'@(VlcMacX64IncludeFiles)'==''" Include="%2A%2A" />
-    <VlcMacArm64IncludeFiles Condition="'@(VlcMacArm64IncludeFiles)'==''" Include="%2A%2A" />
-  </ItemGroup>
-  
   <Target Name="CopyLibVLC" BeforeTargets="BeforeBuild">
-    <!-- x64 -->
-    <ItemGroup Condition="'$(VlcMacX64Enabled)' == 'true'">
-      <!-- Expand selectors and compute absolute paths for include, exclude and MainLibraries -->
-      <VlcMacX64IncludeFilesFullPath Include="$([MSBuild]::Unescape($(MSBuildThisFileDirectory)..\build\osx-x64\lib\%(VlcMacX64IncludeFiles.Identity)))" />
-      <VlcMacX64ExcludeFilesFullPath Include="$([MSBuild]::Unescape($(MSBuildThisFileDirectory)..\build\osx-x64\lib\%(VlcMacX64ExcludeFiles.Identity)))" Condition="'%(VlcMacX64ExcludeFiles.Identity)'!=''" />
-
-      <!-- We have gathered all the full path of what should be copied and what should be skipped, let's include that as Content that gets copied -->
-      <Content Include="@(VlcMacX64IncludeFilesFullPath)" Exclude="@(VlcMacX64ExcludeFilesFullPath)">
-        <Link>$(VlcMacX64TargetDir)\$([MSBuild]::MakeRelative($(MSBuildThisFileDirectory)..\build\osx-x64\lib\, %(FullPath)))</Link>
-        <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
-      </Content>
-    </ItemGroup>
-
-    <!-- ARM64 -->
-    <ItemGroup Condition="'$(VlcMacArm64Enabled)' == 'true'">
-      <!-- Expand selectors and compute absolute paths for include, exclude and MainLibraries -->
-      <VlcMacArm64IncludeFilesFullPath Include="$([MSBuild]::Unescape($(MSBuildThisFileDirectory)..\build\osx-arm64\lib\%(VlcMacArm64IncludeFiles.Identity)))" />
-      <VlcMacArm64ExcludeFilesFullPath Include="$([MSBuild]::Unescape($(MSBuildThisFileDirectory)..\build\osx-arm64\lib\%(VlcMacArm64ExcludeFiles.Identity)))" Condition="'%(VlcMacArm64ExcludeFiles.Identity)'!=''" />
-
-      <!-- We have gathered all the full path of what should be copied and what should be skipped, let's include that as Content that gets copied -->
-      <Content Include="@(VlcMacArm64IncludeFilesFullPath)" Exclude="@(VlcMacArm64ExcludeFilesFullPath)">
-        <Link>$(VlcMacArm64TargetDir)\$([MSBuild]::MakeRelative($(MSBuildThisFileDirectory)..\build\osx-arm64\lib\, %(FullPath)))</Link>
-        <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
-      </Content>
-    </ItemGroup>
-  </Target>
-
-  <ItemGroup>
-    <Content Include="$(MSBuildThisFileDirectory)\$(Platform)\lib\**"
-    Condition="'$(Language)' == 'C++' and ('$(Platform)' == 'x64' or '$(Platform)' == 'ARM64') and '$(IsOSX)'=='true'">
-      <Link>%(RecursiveDir)%(FileName)%(Extension)</Link>
-      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
-    </Content>
-  </ItemGroup>
-
-  <!-- xamarin.mac target -->
-  <PropertyGroup>
-	    <CreateAppBundleDependsOn>$(CreateAppBundleDependsOn);CollectVlcFilesToCopyMac</CreateAppBundleDependsOn>
-	</PropertyGroup>
-  <Target Name="CollectVlcFilesToCopyMac">
-    
-    <Copy SourceFiles="@(VlcMacX64IncludeLibFiles)" 
-    DestinationFiles="@(VlcMacX64IncludeLibFiles->'$(AppBundleDir)/Contents/MonoBundle/lib/%(RecursiveDir)%(Filename)%(Extension)')" />
-
-    <Copy SourceFiles="@(VlcMacX64IncludePluginsFiles)"
-    DestinationFiles="@(VlcMacX64IncludePluginsFiles->'$(AppBundleDir)/Contents/MonoBundle/lib/vlc/plugins/%(RecursiveDir)%(Filename)%(Extension)')" />
-
-    <Copy SourceFiles="@(VlcMacX64IncludeShareFiles)"
-    DestinationFiles="@(VlcMacX64IncludeShareFiles->'$(AppBundleDir)/Contents/MonoBundle/lib/vlc/share/%(RecursiveDir)%(Filename)%(Extension)')" />
-  </Target>
+    <Unzip
+        Condition="'$(VlcMacX64Enabled)' == 'true' or '$(VlcMacArm64Enabled)' == 'true'"
+        SourceFiles="$([MSBuild]::Unescape($(MSBuildThisFileDirectory)natives-osx.zip))"
+        DestinationFolder="$(OutputPath)\libvlc"
+    />
+    </Target>
 </Project>

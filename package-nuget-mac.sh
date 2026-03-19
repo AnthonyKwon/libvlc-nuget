@@ -6,38 +6,37 @@ downloadUrlx64="https://get.videolan.org/vlc/$version/macosx/vlc-$version-intel6
 downloadUrlArm64="https://get.videolan.org/vlc/$version/macosx/vlc-$version-arm64.dmg"
 
 # create output directory
-[ -d output ] || mkdir output
+[ -d output ] || mkdir -p output/vlc output/natives
 
-cd output
+cd output/vlc
 curl -Lsf "$downloadUrlx64.sha256" | shasum -c -a 256 || curl -LfO $downloadUrlx64
 curl -Lsf "$downloadUrlArm64.sha256" | shasum -c -a 256 || curl -LfO $downloadUrlArm64
-cd ..
 
 # 7-zip always return Header Error for extracting dmg, ignore it
 echo "extracting vlc..."
-7z x ./output/vlc-$version-intel64.dmg -o./output/x64 || true
-7z x ./output/vlc-$version-Arm64.dmg -o./output/arm64 || true
+7z x vlc-$version-intel64.dmg -o./x64 || true
+7z x vlc-$version-Arm64.dmg -o./arm64 || true
+cd ..
 
+cd natives
 echo "copying x64 dlls, libs and headers files..."
-rm -rf build/osx-x64/lib/
-mkdir -p build/osx-x64/lib/vlc/
-cp -a -R ./output/x64/VLC\ media\ player/VLC.app/Contents/MacOS/{share/hrtfs,share/lua,plugins} build/osx-x64/lib/vlc/
-cp -a ./output/x64/VLC\ media\ player/VLC.app/Contents/MacOS/lib/{libvlc.*.dylib,libvlccore.*.dylib} build/osx-x64/lib/
-cd build/osx-x64/lib
+[ ! -d osx-x64 ] || rm -r osx-x64
+mkdir -p osx-x64/lib/vlc/ && cd osx-x64/lib
+cp -a -R ../../../vlc/x64/VLC\ media\ player/VLC.app/Contents/MacOS/{share/hrtfs,share/lua,plugins} vlc/
+cp -a ../../../vlc/x64/VLC\ media\ player/VLC.app/Contents/MacOS/lib/{libvlc.*.dylib,libvlccore.*.dylib} .
 ln -s libvlc.*.dylib libvlc.dylib
 ln -s libvlccore.*.dylib libvlccore.dylib
-rm vlc/plugins/plugins.dat
-cd ../../..
+cd ../..
 
 echo "copying ARM64 dlls, libs and headers files..."
-rm -rf build/osx-arm64/lib/
-mkdir -p build/osx-arm64/lib/vlc/
-cp -a -R ./output/arm64/VLC\ media\ player/VLC.app/Contents/MacOS/{share/hrtfs,share/lua,plugins} build/osx-arm64/lib/vlc/
-cp -a ./output/arm64/VLC\ media\ player/VLC.app/Contents/MacOS/lib/{libvlc.*.dylib,libvlccore.*.dylib} build/osx-arm64/lib/
-cd build/osx-arm64/lib
+[ ! -d osx-arm64 ] || rm -r osx-arm64
+mkdir -p osx-arm64/lib/vlc/ && cd osx-arm64/lib
+cp -a -R ../../../vlc/arm64/VLC\ media\ player/VLC.app/Contents/MacOS/{share/hrtfs,share/lua,plugins} vlc/
+cp -a ../../../vlc/arm64/VLC\ media\ player/VLC.app/Contents/MacOS/lib/{libvlc.*.dylib,libvlccore.*.dylib} .
 ln -s libvlc.*.dylib libvlc.dylib
 ln -s libvlccore.*.dylib libvlccore.dylib
-rm vlc/plugins/plugins.dat
-cd ../../..
+cd ../..
+
+zip -x "*.DS_Store" -ry ../../build/natives-osx.zip .
 
 nuget pack "VideoLAN.LibVLC.Mac.nuspec" -Version "$version"

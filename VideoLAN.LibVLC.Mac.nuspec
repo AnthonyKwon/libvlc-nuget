@@ -18,8 +18,7 @@ As it is native code, you will need to use a wrapper library such as LibVLCSharp
   </metadata>
   <files>
     <file src="build\VideoLAN.LibVLC.Mac.targets" target="build\VideoLAN.LibVLC.Mac.targets"/>
-    <file src="build\osx-x64\**" target="build\osx-x64"/>
-    <file src="build\osx-arm64\**" target="build\osx-arm64"/>
+    <file src="build\natives-osx.zip" target="build"/>
     <file src="icon.png" target="" />
   </files>
 </package>
