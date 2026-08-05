@@ -119,11 +119,9 @@ jobs:
           mkdir -p $GITHUB_WORKSPACE/build/osx-arm64
           mv "build/VLCKit.xcframework/macos-arm64/VLCKit.framework/Versions/Current/VLCKit" "$GITHUB_WORKSPACE/build/osx-arm64/libvlc.dylib"
 
-          # patch vlckit to raise sdk version to 13.0
+          # patch vlckit to raise sdk version to 10.11
           # this is neccesary to prevent missing "libarclite" error on Xcode 14.3+
-          sed -i.bak "s/SDK_MIN=10\.9/SDK_MIN=13.0/" buildMobileVLCKit.sh
-          sed -i.bak "s/MACOSX_DEPLOYMENT_TARGET = 10\.9/MACOSX_DEPLOYMENT_TARGET = 13.0/" VLCKit.xcodeproj/project.pbxproj
-          sed -i.bak "s/s\.osx\.deployment_target = '10\.9'/s.osx.deployment_target = '13.0'/" Packaging/podspecs/VLCKit.podspec
+          sed -i.bak "s/MACOSX_DEPLOYMENT_TARGET = 10\.9/MACOSX_DEPLOYMENT_TARGET = 10.11/" VLCKit.xcodeproj/project.pbxproj
 
           ./buildMobileVLCKit.sh -xa x86_64
 
