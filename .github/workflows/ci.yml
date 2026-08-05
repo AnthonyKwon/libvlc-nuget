@@ -107,33 +107,28 @@ jobs:
           # Export to GitHub environment for downstream steps
           echo "MACOS_NUGET=$MACOS_NUGET" >> $GITHUB_ENV
           echo "VLCKIT_TAG=$LATEST_TAG" >> $GITHUB_ENV
-      - name: LibVLC macOS Intel build
+      - name: LibVLC macOS build
         shell: bash
         run: |
           git clone https://github.com/videolan/vlckit
           cd vlckit
           git checkout "tags/$VLCKIT_TAG"
+ 
+          ./buildMobileVLCKit.sh -xa aarch64
+
+          mkdir -p $GITHUB_WORKSPACE/build/osx-arm64
+          mv "build/VLCKit.xcframework/macos-arm64/VLCKit.framework/Versions/Current/VLCKit" "$GITHUB_WORKSPACE/build/osx-arm64/libvlc.dylib"
 
           # patch vlckit to raise sdk version to 13.0
-          # this is neccesary to prevent missing "libarclite" error on arm64 builder
+          # this is neccesary to prevent missing "libarclite" error on Xcode 14.3+
           sed -i.bak "s/SDK_MIN=10\.9/SDK_MIN=13.0/" buildMobileVLCKit.sh
           sed -i.bak "s/MACOSX_DEPLOYMENT_TARGET = 10\.9/MACOSX_DEPLOYMENT_TARGET = 13.0/" VLCKit.xcodeproj/project.pbxproj
           sed -i.bak "s/s\.osx\.deployment_target = '10\.9'/s.osx.deployment_target = '13.0'/" Packaging/podspecs/VLCKit.podspec
 
-          ./buildMobileVLCKit.sh -x -a x86_64
+          ./buildMobileVLCKit.sh -xa x86_64
 
           mkdir -p $GITHUB_WORKSPACE/build/osx-x64
           mv "build/VLCKit.xcframework/macos-x86_64/VLCKit.framework/Versions/Current/VLCKit" "$GITHUB_WORKSPACE/build/osx-x64/libvlc.dylib"
-      - name: LibVLC macOS ARM64 build
-        shell: bash
-        run: |
-          git clone https://github.com/videolan/vlckit
-          cd vlckit-arm64
-          git checkout "tags/$VLCKIT_TAG"
-          ./buildMobileVLCKit.sh -x -a aarch64
-
-          mkdir -p $GITHUB_WORKSPACE/build/osx-arm64
-          mv "build/VLCKit.xcframework/macos-arm64/VLCKit.framework/Versions/Current/VLCKit" "$GITHUB_WORKSPACE/build/osx-arm64/libvlc.dylib"
       - name: Setup NuGet
         uses: nuget/setup-nuget@v3
         with:
