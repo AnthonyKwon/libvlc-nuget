@@ -1,10 +1,25 @@
-<Project ToolsVersion="4.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+<?xml version="1.0" encoding="utf-8"?>
+<Project DefaultTargets="Build" ToolsVersion="4.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+    <PropertyGroup>
+        <IsOSX Condition="$([MSBuild]::IsOSPlatform('osx'))">true</IsOSX>
+
+        <VlcMacX64TargetDir Condition=" '$(VlcMacX64TargetDir)' == '' ">libvlc\osx-x64</VlcMacX64TargetDir>
+        <VlcMacArm64TargetDir Condition=" '$(VlcMacArm64TargetDir)' == '' ">libvlc\osx-arm64</VlcMacArm64TargetDir>
+        <VlcMacX64Enabled Condition="'$(VlcMacX64Enabled)' == '' AND ('$(Platform)' == 'x64' OR '$(Platform)' == 'AnyCPU')">true</VlcMacX64Enabled>
+        <VlcMacArm64Enabled Condition="'$(VlcMacArm64Enabled)' == '' AND ('$(Platform)' == 'ARM64' OR '$(Platform)' == 'AnyCPU')">true</VlcMacArm64Enabled>
+    </PropertyGroup>
+
     <!-- net4.x and netcoreapp targets -->
     <ItemGroup Condition="$(TargetFramework.StartsWith('net'))">
-        <Content Include="$(MSBuildThisFileDirectory)osx-x64\libvlc.dylib">
+        <!-- x64 -->
+        <Content Condition="'$(VlcMacX64Enabled)' == 'true'" Include="$(MSBuildThisFileDirectory)osx-x64\libvlc.dylib">
+            <Link>$(VlcMacX64TargetDir)\libvlc.dylib</Link>
             <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
         </Content>
-        <Content Include="$(MSBuildThisFileDirectory)osx-arm64\libvlc.dylib">
+
+        <!-- ARM64 -->
+        <Content Condition="'$(VlcMacArm64Enabled)' == 'true'" Include="$(MSBuildThisFileDirectory)osx-arm64\libvlc.dylib">
+            <Link>$(VlcMacArm64TargetDir)\libvlc.dylib</Link>
             <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
         </Content>
     </ItemGroup>
