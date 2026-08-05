@@ -4,6 +4,9 @@
         <Content Include="$(MSBuildThisFileDirectory)osx-x64\libvlc.dylib">
             <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
         </Content>
+        <Content Include="$(MSBuildThisFileDirectory)osx-arm64\libvlc.dylib">
+            <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+        </Content>
     </ItemGroup>
 
     <!-- xamarin.mac target -->
