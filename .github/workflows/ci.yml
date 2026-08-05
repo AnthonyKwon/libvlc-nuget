@@ -123,7 +123,7 @@ jobs:
           ./buildMobileVLCKit.sh -x -a x86_64
 
           mkdir -p $GITHUB_WORKSPACE/build/osx-x64
-          mv "build/VLCKit.xcframework/macos-x86_64/DynamicMobileVLCKit.framework/Versions/Current/VLCKit" "$GITHUB_WORKSPACE/build/osx-x64/libvlc.dylib"
+          mv "build/VLCKit.xcframework/macos-x86_64/VLCKit.framework/Versions/Current/VLCKit" "$GITHUB_WORKSPACE/build/osx-x64/libvlc.dylib"
       - name: LibVLC macOS ARM64 build
         shell: bash
         run: |
@@ -133,7 +133,7 @@ jobs:
           ./buildMobileVLCKit.sh -x -a aarch64
 
           mkdir -p $GITHUB_WORKSPACE/build/osx-arm64
-          mv "build/VLCKit.xcframework/macos-arm64/DynamicVLCKit.framework/Versions/Current/VLCKit" "$GITHUB_WORKSPACE/build/osx-arm64/libvlc.dylib"
+          mv "build/VLCKit.xcframework/macos-arm64/VLCKit.framework/Versions/Current/VLCKit" "$GITHUB_WORKSPACE/build/osx-arm64/libvlc.dylib"
       - name: Setup NuGet
         uses: nuget/setup-nuget@v3
         with:
