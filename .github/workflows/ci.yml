@@ -113,6 +113,13 @@ jobs:
           git clone https://github.com/videolan/vlckit
           cd vlckit
           git checkout "tags/$VLCKIT_TAG"
+
+          # patch vlckit to raise sdk version to 13.0
+          # this is neccesary to prevent missing "libarclite" error on arm64 builder
+          sed -i.bak "s/SDK_MIN=10\.9/SDK_MIN=13.0/" buildMobileVLCKit.sh
+          sed -i.bak "s/MACOSX_DEPLOYMENT_TARGET = 10\.9/MACOSX_DEPLOYMENT_TARGET = 13.0/" VLCKit.xcodeproj/project.pbxproj
+          sed -i.bak "s/s\.osx\.deployment_target = '10\.9'/s.osx.deployment_target = '13.0'/" Packaging/podspecs/VLCKit.podspec
+
           ./buildMobileVLCKit.sh -x -a x86_64
 
           mkdir -p $GITHUB_WORKSPACE/build/osx-x64
