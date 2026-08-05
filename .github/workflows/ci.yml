@@ -136,7 +136,7 @@ jobs:
           brew install mono
       - name: Create LibVLC macOS NuGet package
         run: |
-          nuget pack VideoLAN.LibVLC.macOS.nuspec -Version "${MACOS_NUGET}"
+          nuget pack VideoLAN.LibVLC.Mac.nuspec -Version "${MACOS_NUGET}"
       - name: Upload build
         uses: actions/upload-artifact@v7
         with:
